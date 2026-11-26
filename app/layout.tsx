@@ -12,18 +12,25 @@ const manrope = Manrope({
   weight: ['400', '500', '600', '700'],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '');
+
+if (!siteUrl) {
+  throw new Error('NEXT_PUBLIC_SITE_URL is not configured');
+}
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: 'Petlove',
   description: 'Take good care of your small pets',
 
   openGraph: {
     title: 'Petlove 🐾',
     description: 'Take good care of your small pets. Find love, care and happiness for your pets.',
-    url: 'https://your-petlove-site.vercel.app/',
+    url: '/',
     siteName: 'Petlove',
     images: [
       {
-        url: 'https://your-petlove-site.vercel.app/tablet1x.webp',
+        url: '/tablet1x.webp',
         width: 1200,
         height: 630,
         alt: 'Petlove preview',
@@ -36,11 +43,11 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Petlove 🐾',
     description: 'Take good care of your small pets.',
-    images: ['https://your-petlove-site.vercel.app/tablet1x.webp'],
+    images: ['/tablet1x.webp'],
   },
 
   alternates: {
-    canonical: 'https://your-petlove-site.vercel.app/',
+    canonical: '/',
   },
 };
 
