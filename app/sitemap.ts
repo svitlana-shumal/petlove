@@ -1,10 +1,7 @@
 import type { MetadataRoute } from 'next';
+import { getSiteEnv } from '@/lib/env';
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '');
-
-if (!baseUrl) {
-  throw new Error('NEXT_PUBLIC_SITE_URL is not configured');
-}
+const { NEXT_PUBLIC_SITE_URL: baseUrl } = getSiteEnv();
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

@@ -1,3 +1,5 @@
+import { getCloudinaryEnv } from '@/lib/env';
+
 export const MAX_IMAGE_UPLOAD_SIZE = 10 * 1024 * 1024;
 
 export function getImageFileError(file: File): string | null {
@@ -11,8 +13,15 @@ export function getImageFileError(file: File): string | null {
 }
 
 export async function uploadImageToCloudinary(file: File): Promise<string> {
-  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-  const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+  let cloudName: string;
+  let uploadPreset: string;
+  try {
+    ({ NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: cloudName, NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET: uploadPreset } =
+      getCloudinaryEnv());
+  } catch {
+    throw new Error('Image upload is not configured');
+  }
+
   if (!cloudName || !uploadPreset) {
     throw new Error('Image upload is not configured');
   }

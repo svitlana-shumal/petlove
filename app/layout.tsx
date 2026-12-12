@@ -5,6 +5,7 @@ import Header from '@/components/Header/Header';
 import { Toaster } from 'react-hot-toast';
 import { Suspense } from 'react';
 import Loader from '@/components/Loader/Loader';
+import { getSiteEnv } from '@/lib/env';
 
 const manrope = Manrope({
   variable: '--font-manrope-sans',
@@ -12,11 +13,7 @@ const manrope = Manrope({
   weight: ['400', '500', '600', '700'],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '');
-
-if (!siteUrl) {
-  throw new Error('NEXT_PUBLIC_SITE_URL is not configured');
-}
+const { NEXT_PUBLIC_SITE_URL: siteUrl } = getSiteEnv();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

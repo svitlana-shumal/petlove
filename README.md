@@ -210,21 +210,24 @@ Create `.env.local` from the available example, and add the external API variabl
 
 ```env
 NEXT_PUBLIC_BACKEND_API_URL=<external backend API origin>
-NEXT_PUBLIC_API_URL=<optional auxiliary API origin used by lib/api.ts>
+NEXT_PUBLIC_API_URL=<application API origin used by lib/api.ts>
+NEXT_PUBLIC_SITE_URL=<deployed website origin>
 NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=<cloudinary cloud name>
 NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=<unsigned upload preset>
+SMOKE_SITE_URL=<deployed website origin for smoke checks>
 ```
 
-The repository's existing [`.env.example`](./.env.example) documents only the two Cloudinary variables. `NEXT_PUBLIC_BACKEND_API_URL` is used directly by [`app/api/api.ts`](./app/api/api.ts) and must be configured for backend-backed features to work. `NEXT_PUBLIC_API_URL` is referenced by [`lib/api.ts`](./lib/api.ts), but that exported Axios instance is not currently imported elsewhere in the searched source.
+The repository's [`.env.example`](./.env.example) documents all public environment variables. `NEXT_PUBLIC_BACKEND_API_URL` is used directly by [`app/api/api.ts`](./app/api/api.ts) for backend-backed features. `NEXT_PUBLIC_API_URL` is used by [`lib/api.ts`](./lib/api.ts). Environment values are validated with Zod during application startup and when relevant modules are loaded.
 
 ## Environment configuration
 
 | Variable | Used in | Required for |
 | --- | --- | --- |
 | `NEXT_PUBLIC_BACKEND_API_URL` | `app/api/api.ts` | News, friends, notices, cities, authentication, profile, and pet backend requests |
+| `NEXT_PUBLIC_SITE_URL` | `app/layout.tsx`, `app/sitemap.ts` | Metadata base URL and sitemap URLs |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | `lib/cloudinary.ts` | Direct avatar/pet image uploads |
 | `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` | `lib/cloudinary.ts` | Direct avatar/pet image uploads |
-| `NEXT_PUBLIC_API_URL` | `lib/api.ts` | Auxiliary Axios instance; no current usage was found outside that file |
+| `NEXT_PUBLIC_API_URL` | `lib/api.ts` | Auxiliary Axios instance |
 
 Only public variables prefixed with `NEXT_PUBLIC_` are used by the current source. The access token is read in server-side route handlers and stored as an HTTP-only cookie; it is not sent back to normal JSON responses.
 
@@ -342,6 +345,8 @@ The test suite covers:
 | Auth Zustand store | `tests/lib/auth-store.test.ts` |
 | Favorites Zustand store | `tests/lib/favorites-store.test.ts` |
 | Cloudinary helper | `tests/lib/cloudinary.test.ts` |
+| Environment validation | `tests/lib/env.test.ts` |
+| Post-deployment smoke checks | `tests/scripts/post-deployment-smoke.test.ts` |
 | News client API | `tests/lib/news-api.test.ts` |
 
 These tests mock the external backend and Next.js APIs where appropriate. There is no separate browser/E2E test configuration in the repository.
@@ -368,8 +373,24 @@ npm run start
 For deployment, configure at least:
 
 - `NEXT_PUBLIC_BACKEND_API_URL`
+- `NEXT_PUBLIC_SITE_URL`
 - `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`
 - `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET`
+
+After deployment, run the post-deployment smoke checks:
+
+```bash
+npm run smoke
+```
+
+The smoke script uses `SMOKE_SITE_URL` (or falls back to `NEXT_PUBLIC_SITE_URL`) and checks:
+
+- the deployed application root;
+- Next.js proxy endpoints for news and friends;
+- direct backend news and friends endpoints;
+- Cloudinary delivery connectivity using the configured cloud name.
+
+It does not upload or delete files, so Cloudinary remains free from smoke-test assets.
 
 Set the environment variables in the deployment platform and ensure that the external backend allows requests from the deployed Next.js origin. The cookie is marked secure in production.
 
